@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page theme-{{theme}}">
   <view class="tabs">
     <view class="tab {{tab==='milk'?'on':''}}" data-t="milk" bindtap="setTab">奶量</view>
     <view class="tab {{tab==='weight'?'on':''}}" data-t="weight" bindtap="setTab">体重</view>
@@ -74,6 +74,19 @@
       </view>
     </view>
 
+    <view class="card" wx:if="{{poopMode==='withNo'}}">
+      <view class="card-title">排便规律{{poopWindow ? '（近' + poopWindow + '天）' : ''}}</view>
+      <view wx:if="{{!poop.poopedDays && !poop.noneDays}}" class="empty">还没有便便记录</view>
+      <view wx:else>
+        <view class="grid3">
+          <view class="cell"><view class="sub-num">{{poop.poopedDays}}</view><view class="stat-label">拉了天数</view></view>
+          <view class="cell"><view class="sub-num">{{poop.noneDays}}</view><view class="stat-label">没拉天数</view></view>
+          <view class="cell"><view class="sub-num">{{poop.unknownDays}}</view><view class="stat-label">未记录</view></view>
+        </view>
+        <view class="small muted mt8">连续没拉 {{poop.streak}} 天{{poop.streak >= 3 ? '，请留意宝宝排便情况' : ''}}</view>
+      </view>
+    </view>
+
     <view class="card">
       <view class="card-title">分项次数</view>
       <view wx:if="{{!record.total}}" class="empty">该时间范围内还没有记录</view>
@@ -94,7 +107,7 @@
         <text class="muted small">{{seriesMeta}}</text>
       </view>
       <view class="chartbox">
-        <line-chart data="{{series}}" color="{{seriesColor}}" unit="{{seriesUnit}}" digits="{{seriesDigits}}" height="{{240}}" />
+        <line-chart data="{{series}}" color="{{seriesColor}}" unit="{{seriesUnit}}" digits="{{seriesDigits}}" height="{{240}}" theme="{{theme}}" />
       </view>
       <view wx:if="{{series.length}}" class="grid4 mt8">
         <view class="cell"><view class="sub-num small">{{series[0].yLabel}}</view><view class="stat-label">起</view></view>

@@ -4,6 +4,7 @@ const data = require("../../services/data");
 const U = require("../../utils/date");
 const units = require("../../utils/units");
 const rt = require("../../utils/recordTypes");
+const theme = require("../../utils/theme");
 
 function buildRecord(r) {
   const tc = r.typeCounts || {};
@@ -21,6 +22,31 @@ function buildRecord(r) {
   };
 }
 
+// 排便规律：近 range 天 拉了/没拉/未记录 + 连续没拉天数（days 仅含有汇总的日期，升序）
+function buildPoop(days, range) {
+  const sorted = (days || []).filter(d => d.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const isNone = d => !!d.noPoop && !(Number(d.diaperCount) > 0);
+  const poopedDays = sorted.filter(d => Number(d.diaperCount) > 0).length;
+  const noneDays = sorted.filter(isNone).length;
+  let window = 0;
+  if (range === "all") {
+    window = sorted.length
+      ? Math.round((Date.parse(sorted[sorted.length - 1].date) - Date.parse(sorted[0].date)) / 86400000) + 1
+      : 0;
+  } else {
+    window = Number(range) || 30;
+  }
+  const unknownDays = Math.max(0, window - poopedDays - noneDays);
+  let streak = 0, prev = null;
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const d = sorted[i];
+    if (!isNone(d)) break;                                  // 最近一天拉了 → 归零
+    if (prev && (Date.parse(prev) - Date.parse(d.date)) !== 86400000) break; // 中间有未记录日 → 中断
+    streak++; prev = d.date;
+  }
+  return { poopedDays, noneDays, unknownDays, streak };
+}
+
 Page({
   data: {
     babyId: "", tab: "milk", range: "30",
@@ -28,16 +54,22 @@ Page({
     activeBar: "", activeBarText: "",
     seriesTitle: "", series: [], seriesMeta: "", seriesUnit: "", seriesColor: "#2BB3A3",
     seriesDigits: 1, seriesMinLabel: "", seriesMaxLabel: "", raw: {},
-    record: { total: 0, days: 0, avgPerDay: 0, streak: 0, items: [] }
+    record: { total: 0, days: 0, avgPerDay: 0, streak: 0, items: [] },
+    poopMode: "only", poopWindow: 30,
+    poop: { poopedDays: 0, noneDays: 0, unknownDays: 0, streak: 0 },
+    theme: "light"
   },
 
   onShow() {
+    theme.attach(this, { tab: true });
     if (!this._loaded) { this.ensureBaby().then(() => this.load(false)); return; }
     if (this.data.babyId && this.data.babyId !== app.globalData.currentBabyId) {
-      this.setData({ babyId: app.globalData.currentBabyId }, () => this.load(false)); return; // 切换宝宝
+      const cur = app.globalData.currentBaby || {};
+      this.setData({ babyId: app.globalData.currentBabyId, poopMode: cur.poopMode || "only" }, () => this.load(false)); return; // 切换宝宝
     }
     if (this._rev !== app.globalData.rev) this.load(true); // 记录变化：静默刷新
   },
+  onHide() { theme.detach(this); },
 
   async ensureBaby() {
     if (this.data.babyId) return;
@@ -45,7 +77,7 @@ Page({
       const list = await babySvc.list();
       if (list && list.length) {
         const cur = list.find(b => b._id === app.globalData.currentBabyId) || list[0];
-        babySvc.setCurrent(app, cur); this.setData({ babyId: cur._id });
+        babySvc.setCurrent(app, cur); this.setData({ babyId: cur._id, poopMode: cur.poopMode || "only" });
       }
     } catch (e) {}
   },
@@ -55,7 +87,9 @@ Page({
     if (!silent) wx.showLoading({ title: "统计中" });
     try {
       const r = await data.stats(this.data.babyId, this.data.range);
-      this.setData({ raw: r, avgDaily: r.avgDaily, maxFeed: r.maxFeed, minFeed: r.minFeed, feedTimes: r.feedTimes, monthly: r.monthly, record: buildRecord(r) });
+      this.setData({ raw: r, avgDaily: r.avgDaily, maxFeed: r.maxFeed, minFeed: r.minFeed, feedTimes: r.feedTimes, monthly: r.monthly, record: buildRecord(r),
+        poop: buildPoop(r.days, this.data.range),
+        poopWindow: this.data.range === "all" ? 0 : Number(this.data.range) || 30 });
       this.render();
       this._loaded = true;
     } catch (e) {}

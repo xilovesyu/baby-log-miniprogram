@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page theme-{{theme}}">
   <!-- 日期 -->
   <view class="card">
     <view class="form-row">
@@ -7,7 +7,7 @@
         <view class="form-value picker-value">{{form.date}}</view>
       </picker>
     </view>
-    <view wx:if="{{type!=='sleep'}}" class="form-row">
+    <view wx:if="{{type!=='sleep' && !(type==='diaper' && diaperNone)}}" class="form-row">
       <view class="form-label">时间</view>
       <picker class="grow" mode="time" value="{{form.time}}" bindchange="onTime">
         <view class="form-value picker-value">{{form.time || '未记录(可空)'}}</view>
@@ -54,13 +54,23 @@
 
     <!-- 便便 -->
     <block wx:elif="{{type==='diaper'}}">
-      <view class="form-row">
+      <view class="form-row" wx:if="{{poopMode==='withNo' && !isEdit}}">
+        <view class="form-label">情况</view>
+        <view class="grow">
+          <view class="seg">
+            <view class="seg-item {{!diaperNone?'on':''}}" data-v="pooped" bindtap="pickDiaper">拉了</view>
+            <view class="seg-item {{diaperNone?'on':''}}" data-v="none" bindtap="pickDiaper">没拉</view>
+          </view>
+          <view wx:if="{{diaperNone}}" class="small muted mt8">标记这一天宝宝没有排便（一天一条）</view>
+        </view>
+      </view>
+      <view class="form-row" wx:if="{{!diaperNone}}">
         <view class="form-label">性状</view>
         <picker class="grow" mode="selector" range="{{textures}}" value="{{textureIndex}}" bindchange="onTexture">
           <view class="form-value picker-value">{{textures[textureIndex]}}</view>
         </picker>
       </view>
-      <view class="form-row">
+      <view class="form-row" wx:if="{{!diaperNone}}">
         <view class="form-label">颜色</view>
         <picker class="grow" mode="selector" range="{{colors}}" value="{{colorIndex}}" bindchange="onColor">
           <view class="form-value picker-value">{{colors[colorIndex]}}</view>

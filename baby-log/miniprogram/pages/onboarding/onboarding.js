@@ -2,6 +2,7 @@ const app = getApp();
 const babySvc = require("../../services/baby");
 const date = require("../../utils/date");
 const units = require("../../utils/units");
+const theme = require("../../utils/theme");
 
 Page({
   data: {
@@ -11,8 +12,12 @@ Page({
     minDate: "2023-01-01",
     today: "",
     weightUnit: "kg",
-    form: { name: "", gender: "female", birthDate: "", birthWeight: "" }
+    form: { name: "", gender: "female", birthDate: "", birthWeight: "" },
+    theme: "light"
   },
+
+  onShow() { theme.attach(this); },
+  onHide() { theme.detach(this); },
 
   onLoad() {
     this.setData({ cloudReady: app.globalData.cloudReady, today: date.todayStr() });

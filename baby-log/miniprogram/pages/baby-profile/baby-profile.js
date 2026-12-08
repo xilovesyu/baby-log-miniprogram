@@ -2,6 +2,7 @@ const app = getApp();
 const babySvc = require("../../services/baby");
 const date = require("../../utils/date");
 const units = require("../../utils/units");
+const theme = require("../../utils/theme");
 
 const GENDERS = [{ label: "女", value: "female" }, { label: "男", value: "male" }, { label: "不便填写", value: "unknown" }];
 
@@ -9,8 +10,12 @@ Page({
   data: {
     id: "", genders: GENDERS, genderIndex: 0, today: date.todayStr(), weightUnit: "斤",
     avatarUrl: "", avatarFileId: "",
-    form: { name: "", gender: "female", birthDate: "", birthWeight: "", tempAlertC: 37.3, solidFoodStartDate: "2026-07-01" }
+    form: { name: "", gender: "female", birthDate: "", birthWeight: "", tempAlertC: 37.3, solidFoodStartDate: "2026-07-01" },
+    theme: "light"
   },
+
+  onShow() { theme.attach(this); },
+  onHide() { theme.detach(this); },
 
   onLoad(q) { this.setData({ id: q.id }); this.fetch(q.id); },
 

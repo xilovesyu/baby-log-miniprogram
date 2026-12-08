@@ -1,8 +1,10 @@
 const app = getApp();
 const recordSvc = require("../../services/record");
+const babySvc = require("../../services/baby");
 const date = require("../../utils/date");
 const units = require("../../utils/units");
 const rt = require("../../utils/recordTypes");
+const theme = require("../../utils/theme");
 
 const MEALS = [{ label: "早餐", value: "breakfast" }, { label: "午餐", value: "lunch" }, { label: "晚餐", value: "dinner" }, { label: "加餐", value: "snack" }];
 const TEXTURES = ["糊状", "稀", "干硬", "水样", "正常"];
@@ -24,9 +26,14 @@ Page({
     methods: METHODS, methodIndex: 0,
     unit: "kg", weightUnits: ["kg", "斤"],
     tempAlertC: 37.3, tempWarn: false, durationText: "—",
+    poopMode: "only", diaperNone: false,
     form: { date: "", time: "", amountMl: null, vomited: false, food: "", portion: "",
-      startHM: "", endHM: "", valueC: "", weightInput: "", valueJ: "", note: "" }
+      startHM: "", endHM: "", valueC: "", weightInput: "", valueJ: "", note: "" },
+    theme: "light"
   },
+
+  onShow() { theme.attach(this); },
+  onHide() { theme.detach(this); },
 
   async onLoad(q) {
     const type = q.type || "feeding";
@@ -37,12 +44,24 @@ Page({
       tempAlertC: (app.globalData.currentBaby && app.globalData.currentBaby.tempAlertC) || 37.3,
       lastAmount: app.globalData.lastFeedAmount || null
     });
+    if (type === "diaper") await this.resolvePoopMode();
     wx.setNavigationBarTitle({ title: this.data.title });
     if (type === "feeding") {
       try { const r = await recordSvc.milkOptions(this.data.babyId); this.setData({ milkOptions: r.options || [] }); } catch (e) {}
     }
     if (q.id) { this.setData({ id: q.id, isEdit: true }); this.prefill(q.id); }
   },
+
+  // 便便记录方式按宝宝存（baby.poopMode）；直接带 babyId 进入时兜底拉一次档案
+  async resolvePoopMode() {
+    let baby = app.globalData.currentBaby;
+    if (!baby || baby._id !== this.data.babyId) {
+      try { baby = await babySvc.get(this.data.babyId); } catch (e) { baby = null; }
+    }
+    this.setData({ poopMode: (baby && baby.poopMode) || "only" });
+  },
+
+  pickDiaper(e) { this.setData({ diaperNone: e.currentTarget.dataset.v === "none" }); },
 
   async prefill(id) {
     try {
@@ -59,6 +78,7 @@ Page({
         mealIndex: Math.max(0, MEALS.findIndex(m => m.value === r.meal)),
         textureIndex: Math.max(0, TEXTURES.indexOf(r.texture)),
         colorIndex: Math.max(0, COLORS.indexOf(r.color)),
+        diaperNone: r.type === "diaper" && r.status === "none",
         durationText: durationHM(f.startHM, f.endHM)
       });
     } catch (e) {}
@@ -91,7 +111,10 @@ Page({
     const f = this.data.form, t = this.data.type;
     if (t === "feeding") return { date: f.date, time: f.time || null, amountMl: Number(f.amountMl || 0), vomited: !!f.vomited, note: f.note };
     if (t === "solid") return { date: f.date, time: f.time || null, meal: MEALS[this.data.mealIndex].value, food: f.food, portion: f.portion, note: f.note };
-    if (t === "diaper") return { date: f.date, time: f.time || null, texture: TEXTURES[this.data.textureIndex], color: COLORS[this.data.colorIndex], note: f.note };
+    if (t === "diaper") {
+      if (this.data.diaperNone) return { date: f.date, status: "none", note: f.note }; // 日级「没拉」标记
+      return { date: f.date, time: f.time || null, texture: TEXTURES[this.data.textureIndex], color: COLORS[this.data.colorIndex], note: f.note };
+    }
     if (t === "sleep") return { date: f.date, startHM: f.startHM, endHM: f.endHM, note: f.note };
     if (t === "temp") return { date: f.date, time: f.time || null, valueC: Number(f.valueC), note: f.note };
     if (t === "weight") { const kg = units.normalizeWeightKg(f.weightInput, this.data.unit); return { date: f.date, time: f.time || null, valueKg: kg, unit: this.data.unit, note: f.note }; }

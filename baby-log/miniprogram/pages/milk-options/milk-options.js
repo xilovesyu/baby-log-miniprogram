@@ -1,12 +1,16 @@
 const app = getApp();
 const babySvc = require("../../services/baby");
+const theme = require("../../utils/theme");
 
 const DEFAULT_OPTIONS = [30, 50, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170,
   180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290];
 const uniqSorted = arr => Array.from(new Set(arr.map(Number).filter(n => n > 0 && n <= 2000))).sort((a, b) => a - b);
 
 Page({
-  data: { babyId: "", options: [], input: "", suggests: [30, 60, 90, 120, 150, 180, 210, 240] },
+  data: { babyId: "", options: [], input: "", suggests: [30, 60, 90, 120, 150, 180, 210, 240], theme: "light" },
+
+  onShow() { theme.attach(this); },
+  onHide() { theme.detach(this); },
 
   onLoad(q) {
     const babyId = q.babyId || (app.globalData.currentBaby && app.globalData.currentBaby._id);

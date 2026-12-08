@@ -3,21 +3,23 @@ const date = require("./date");
 
 function isVomited(r) { return !!r.vomited; }
 
-// 一次记录集合 -> 当天汇总。吐奶不计入总奶量/次数。
+// 一次记录集合 -> 当天汇总。吐奶不计入总奶量/次数。「没拉」标记不计入便便次数，单独置 noPoop。
 function summarizeDay(records) {
-  let totalMilkMl = 0, feedCount = 0, solidCount = 0, diaperCount = 0, sleepMin = 0;
+  let totalMilkMl = 0, feedCount = 0, solidCount = 0, diaperCount = 0, sleepMin = 0, noPoop = false;
   for (const r of records) {
     switch (r.type) {
       case "feeding":
         if (!isVomited(r)) { totalMilkMl += Number(r.amountMl || 0); feedCount += 1; }
         break;
       case "solid": solidCount += 1; break;
-      case "diaper": diaperCount += 1; break;
+      case "diaper":
+        if (r.status === "none") noPoop = true; else diaperCount += 1;
+        break;
       case "sleep": sleepMin += Number(r.durationMin || 0); break;
     }
   }
   return {
-    totalMilkMl, feedCount, solidCount, diaperCount, sleepMin,
+    totalMilkMl, feedCount, solidCount, diaperCount, sleepMin, noPoop,
     avgPerFeed: feedCount ? Math.round(totalMilkMl / feedCount) : 0
   };
 }
@@ -32,7 +34,7 @@ function buildEvents(records) {
     let main = LABEL[r.type] || r.type;
     if (r.type === "feeding") main = (r.amountMl || "?") + "ml" + (isVomited(r) ? "（吐了·不计总量）" : "");
     else if (r.type === "solid") main = "辅食 · " + (r.food || "");
-    else if (r.type === "diaper") main = "便便 · " + [r.texture, r.color].filter(Boolean).join(" ");
+    else if (r.type === "diaper") main = r.status === "none" ? "便便 · 没拉" : "便便 · " + [r.texture, r.color].filter(Boolean).join(" ");
     else if (r.type === "sleep") main = "睡眠 " + (r.durationMin ? Math.floor(r.durationMin / 60) + "h" + (r.durationMin % 60) + "m" : "");
     else if (r.type === "temp") main = "体温 " + r.valueC + "℃";
     else if (r.type === "weight") main = "体重 " + r.valueKg + "kg";
@@ -41,6 +43,7 @@ function buildEvents(records) {
     return {
       id: r._id,
       type: r.type,
+      status: r.status || "",
       time: r.time || "",
       noTime: !r.time && r.type !== "sleep",
       main: main,

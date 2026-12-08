@@ -1,0 +1,36 @@
+{
+  "light": {
+    "navBg": "#2BB3A3",
+    "windowBg": "#F5F6F8",
+    "bgTxtStyle": "dark",
+    "tabBg": "#FFFFFF",
+    "tabTxt": "#999999",
+    "tabSel": "#2BB3A3",
+    "tabBorder": "white",
+    "iconHome": "images/tabbar/home.png",
+    "iconHomeSel": "images/tabbar/home-active.png",
+    "iconCalendar": "images/tabbar/calendar.png",
+    "iconCalendarSel": "images/tabbar/calendar-active.png",
+    "iconStats": "images/tabbar/stats.png",
+    "iconStatsSel": "images/tabbar/stats-active.png",
+    "iconProfile": "images/tabbar/profile.png",
+    "iconProfileSel": "images/tabbar/profile-active.png"
+  },
+  "dark": {
+    "navBg": "#1E1F20",
+    "windowBg": "#121212",
+    "bgTxtStyle": "light",
+    "tabBg": "#1E1F20",
+    "tabTxt": "#9A9EA6",
+    "tabSel": "#2BB3A3",
+    "tabBorder": "black",
+    "iconHome": "images/tabbar/home-dark.png",
+    "iconHomeSel": "images/tabbar/home-active-dark.png",
+    "iconCalendar": "images/tabbar/calendar-dark.png",
+    "iconCalendarSel": "images/tabbar/calendar-active-dark.png",
+    "iconStats": "images/tabbar/stats-dark.png",
+    "iconStatsSel": "images/tabbar/stats-active-dark.png",
+    "iconProfile": "images/tabbar/profile-dark.png",
+    "iconProfileSel": "images/tabbar/profile-active-dark.png"
+  }
+}

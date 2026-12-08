@@ -1,11 +1,14 @@
 page {
   --primary: #2BB3A3;
   --primary-light: #E4F6F3;
+  --primary-strong: #1E8C80;
   --text: #1F2733;
   --text-sub: #8A94A6;
   --line: #ECEFF3;
   --bg: #F5F6F8;
   --card: #FFFFFF;
+  --surface: #F1F3F6;
+  --warn-soft: #FDECEA;
   --warn: #E5645A;
   --food: #F0A868;
   --danger: #E5645A;
@@ -15,7 +18,28 @@ page {
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
 }
 
-.page { padding: 24rpx; box-sizing: border-box; }
+/* 暗色模式：挂在页面根节点 .theme-dark 上，覆盖 CSS 变量，级联到全部子节点 */
+.theme-dark {
+  --primary: #2BB3A3;
+  --primary-light: #14312D;
+  --primary-strong: #35C4B4;
+  --text: #E6E6E6;
+  --text-sub: #9A9EA6;
+  --line: #333436;
+  --bg: #121212;
+  --card: #1E1F20;
+  --surface: #2A2B2D;
+  --warn-soft: #3A2320;
+  --warn: #F0776C;
+  --food: #F0A868;
+  --danger: #F0776C;
+}
+.theme-dark .card {
+  box-shadow: none;
+  border: 1rpx solid var(--line);
+}
+
+.page { padding: 24rpx; box-sizing: border-box; min-height: 100vh; background: var(--bg); color: var(--text); }
 
 .card {
   background: var(--card);
@@ -49,7 +73,7 @@ page {
   height: 88rpx; line-height: 88rpx; text-align: center;
   border-radius: 44rpx; font-size: 30rpx; background: var(--primary); color: #fff;
 }
-.btn.ghost { background: #fff; color: var(--primary); border: 1rpx solid var(--primary); }
+.btn.ghost { background: var(--card); color: var(--primary); border: 1rpx solid var(--primary); }
 .btn.block { width: 100%; }
 .btn.disabled { opacity: .45; }
 .btn-sm { height: 64rpx; line-height: 64rpx; border-radius: 32rpx; font-size: 26rpx; padding: 0 28rpx; }
@@ -67,7 +91,7 @@ page {
 .chips { display: flex; flex-wrap: wrap; margin: -6rpx; }
 .chip {
   margin: 6rpx; padding: 12rpx 22rpx; border-radius: 30rpx;
-  background: #F1F3F6; color: var(--text); font-size: 26rpx;
+  background: var(--surface); color: var(--text); font-size: 26rpx;
 }
 .chip.active { background: var(--primary); color: #fff; }
 
@@ -80,6 +104,7 @@ page {
 .tl-dot i { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--primary); margin-top: 8rpx; }
 .tl-dot.solid i { background: var(--food); }
 .tl-dot.diaper i { background: #C9A0DC; }
+.tl-dot.none i { background: var(--text-sub); }
 .tl-dot.sleep i { background: #7C9CE0; }
 .tl-dot.temp i { background: #E8A0A0; }
 .tl-body { flex: 1; margin-left: 16rpx; }
@@ -92,13 +117,13 @@ page {
   display: inline-block; padding: 4rpx 14rpx; border-radius: 8rpx;
   font-size: 22rpx; background: var(--primary-light); color: var(--primary);
 }
-.tag.warn { background: #FDECEA; color: var(--warn); }
-.tag.gray { background: #F1F3F6; color: var(--text-sub); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.gray { background: var(--surface); color: var(--text-sub); }
 
 /* 骨架屏 */
 .skel {
   border-radius: 10rpx;
-  background: linear-gradient(90deg, #EEF1F4 25%, #F6F8FA 37%, #EEF1F4 63%);
+  background: linear-gradient(90deg, var(--line) 25%, var(--surface) 37%, var(--line) 63%);
   background-size: 400% 100%;
   animation: skel-shimmer 1.3s ease infinite;
 }
@@ -106,3 +131,6 @@ page {
   0% { background-position: 100% 50%; }
   100% { background-position: 0 50%; }
 }
+
+/* 顶部告警条（未配置云环境等） */
+.banner-warn { background: var(--warn-soft); color: var(--warn); }

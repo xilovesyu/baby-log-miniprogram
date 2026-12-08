@@ -4,6 +4,7 @@ const recordSvc = require("../../services/record");
 const data = require("../../services/data");
 const date = require("../../utils/date");
 const rt = require("../../utils/recordTypes");
+const theme = require("../../utils/theme");
 
 function fmtSleep(min) {
   if (!min) return "0h0m";
@@ -14,7 +15,7 @@ Page({
   data: {
     cloudReady: false, loading: true, babyId: "", baby: {}, ageText: "", date: "", dateLabel: "",
     summary: { totalMilkMl: 0, feedCount: 0, avgPerFeed: 0, solidCount: 0, diaperCount: 0, sleepMin: 0, cumulativeMilkMl: 0 },
-    cumulative: 0, sleepText: "0h0m", events: [], canEdit: true, quickTypes: rt.QUICK
+    cumulative: 0, sleepText: "0h0m", events: [], canEdit: true, quickTypes: rt.QUICK, theme: "light"
   },
 
   onLoad() {
@@ -23,12 +24,14 @@ Page({
   },
 
   onShow() {
+    theme.attach(this, { tab: true });
     if (!this._loaded) { this.load(false); return; }
     const cur = app.globalData.currentBaby;
     if (!cur || cur._id !== this.data.babyId) { this.load(false); return; } // 无宝宝 / 切换宝宝：完整重载
     if (this._rev !== app.globalData.rev) this.load(true);                 // 记录变化：静默单次刷新
   },
   onPullDownRefresh() { this.load(true).then(() => wx.stopPullDownRefresh()); },
+  onHide() { theme.detach(this); },
 
   async load(silent) {
     if (!this.data.cloudReady) { this.setData({ loading: false }); return; }

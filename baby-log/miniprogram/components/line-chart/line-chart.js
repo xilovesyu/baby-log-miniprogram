@@ -6,13 +6,14 @@ Component({
     color: { type: String, value: "#2BB3A3" },
     height: { type: Number, value: 220 },
     unit: { type: String, value: "" },
-    digits: { type: Number, value: 1 }
+    digits: { type: Number, value: 1 },
+    theme: { type: String, value: "light" }
   },
 
   data: { tip: { show: false, left: 0, top: 0, text: "" } },
 
   observers: {
-    "data, color": function () { this._active = null; this.setData({ "tip.show": false }); if (this._inited) this.draw(); }
+    "data, color, theme": function () { this._active = null; this.setData({ "tip.show": false }); if (this._inited) this.draw(); }
   },
 
   lifetimes: {
@@ -20,6 +21,16 @@ Component({
   },
 
   methods: {
+    // 画布取色随主题切换（网格/坐标文字/数据点填充）
+    pal() {
+      const dark = this.data.theme === "dark";
+      return {
+        sub: dark ? "#8B96A8" : "#8A94A6",
+        grid: dark ? "#2A3340" : "#ECEFF3",
+        dot: dark ? "#1B212B" : "#FFFFFF"
+      };
+    },
+
     init() {
       const q = wx.createSelectorQuery().in(this);
       q.select("#c").fields({ node: true, size: true }).exec(res => {
@@ -57,10 +68,11 @@ Component({
       const ctx = this._ctx; if (!ctx) { this.init(); return; }
       const data = this.data.data || [];
       const g = this.geo();
+      const P = this.pal();
       ctx.clearRect(0, 0, g.W, g.H);
 
       if (data.length < 2) {
-        ctx.fillStyle = "#8A94A6"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = P.sub; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
         const msg = data.length === 0 ? "暂无数据" : "仅 1 个点：" + this.fmt(data[0].y) + "（至少 2 点可连线）";
         ctx.fillText(msg, g.W / 2, g.H / 2);
         return;
@@ -69,9 +81,9 @@ Component({
       ctx.textBaseline = "middle"; ctx.font = "10px sans-serif";
       for (let k = 0; k <= 4; k++) {
         const v = g.min + (g.max - g.min) * k / 4, y = this.pxY(g, v);
-        ctx.strokeStyle = "#ECEFF3"; ctx.lineWidth = 1;
+        ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(g.PL, y); ctx.lineTo(g.W - g.PR, y); ctx.stroke();
-        ctx.fillStyle = "#8A94A6"; ctx.textAlign = "right";
+        ctx.fillStyle = P.sub; ctx.textAlign = "right";
         ctx.fillText(v.toFixed(this.data.digits >= 0 ? Math.max(0, this.data.digits - 1) : 1), g.PL - 8, y);
       }
 
@@ -86,7 +98,7 @@ Component({
       ctx.stroke();
 
       data.forEach((d, i) => {
-        ctx.beginPath(); ctx.fillStyle = "#fff"; ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.fillStyle = P.dot; ctx.strokeStyle = color; ctx.lineWidth = 2;
         ctx.arc(this.pxX(g, i), this.pxY(g, d.y), 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       });
 
@@ -98,7 +110,7 @@ Component({
         ctx.beginPath(); ctx.fillStyle = color; ctx.arc(ax, ay, 5, 0, Math.PI * 2); ctx.fill();
       }
 
-      ctx.fillStyle = "#8A94A6"; ctx.font = "10px sans-serif";
+      ctx.fillStyle = P.sub; ctx.font = "10px sans-serif";
       const idxs = data.length <= 4 ? data.map((_, i) => i) : [0, Math.floor((data.length - 1) / 2), data.length - 1];
       const aligns = ["left", "center", "right"];
       idxs.forEach((id, k) => { ctx.textAlign = aligns[Math.min(k, 2)] || "center"; ctx.fillText(String(data[id].x), this.pxX(g, id), g.PT + g.ch + 14); });

@@ -1,12 +1,17 @@
 const app = getApp();
 const api = require("../../services/api");
 const importer = require("../../services/importer");
+const theme = require("../../utils/theme");
 
 Page({
   data: {
     babyId: "", stage: "pick", preview: null, sum: {}, report: null,
-    progress: {}, pct: 0, result: null, xlsxFileID: ""
+    progress: {}, pct: 0, result: null, xlsxFileID: "",
+    theme: "light"
   },
+
+  onShow() { theme.attach(this); },
+  onHide() { theme.detach(this); },
 
   onLoad(q) {
     this.setData({ babyId: q.babyId || (app.globalData.currentBaby && app.globalData.currentBaby._id) || "" });

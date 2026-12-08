@@ -2,14 +2,16 @@ const app = getApp();
 const babySvc = require("../../services/baby");
 const family = require("../../services/family");
 const share = require("../../services/share");
+const theme = require("../../utils/theme");
 
 const ROLE_TEXT = { owner: "创建者", editor: "可编辑", viewer: "只读" };
 const rt = r => ROLE_TEXT[r] || r;
 
 Page({
-  data: { babyId: "", members: [], invites: [], shares: [], canManage: false },
+  data: { babyId: "", members: [], invites: [], shares: [], canManage: false, theme: "light" },
 
-  onShow() { this.ensureBaby().then(() => this.load()); },
+  onShow() { theme.attach(this); this.ensureBaby().then(() => this.load()); },
+  onHide() { theme.detach(this); },
 
   async ensureBaby() {
     if (this.data.babyId) return;

@@ -56,6 +56,7 @@ exports.main = async (event) => {
       feedingGoal: payload.feedingGoal || "",
       tempAlertC: Number(payload.tempAlertC || 37.3),
       solidFoodStartDate: payload.solidFoodStartDate || "2026-07-01",
+      poopMode: payload.poopMode === "withNo" ? "withNo" : "only",
       createdAt: db.serverDate(),
       updatedAt: db.serverDate()
     };
@@ -70,9 +71,10 @@ exports.main = async (event) => {
     if (b.data.ownerId !== OPENID) return { ok: false, msg: "仅创建者可修改档案" };
     const upd = {};
     ["name", "gender", "birthDate", "birthWeightKg", "avatarFileId", "feedingGoal",
-      "tempAlertC", "solidFoodStartDate"].forEach(k => {
+      "tempAlertC", "solidFoodStartDate", "poopMode"].forEach(k => {
         if (payload[k] !== undefined) upd[k] = payload[k];
       });
+    if (upd.poopMode !== undefined) upd.poopMode = upd.poopMode === "withNo" ? "withNo" : "only";
     upd.updatedAt = db.serverDate();
     await coll.doc(babyId).update({ data: upd });
     return { ok: true, data: { _id: babyId } };

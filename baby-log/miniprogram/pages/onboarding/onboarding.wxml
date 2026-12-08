@@ -1,5 +1,5 @@
-<view class="page">
-  <view wx:if="{{!cloudReady}}" class="card" style="background:#FDECEA;color:#E5645A">
+<view class="page theme-{{theme}}">
+  <view wx:if="{{!cloudReady}}" class="card banner-warn">
     未配置云开发环境 ID，暂时无法保存。请打开 miniprogram/cloud.js 填入你的 envId 后重新编译。
   </view>
 

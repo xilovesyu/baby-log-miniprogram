@@ -4,6 +4,7 @@ const data = require("../../services/data");
 const recordSvc = require("../../services/record");
 const U = require("../../utils/date");
 const rt = require("../../utils/recordTypes");
+const theme = require("../../utils/theme");
 
 const WEEKS = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -12,16 +13,19 @@ Page({
     babyId: "", ym: U.monthKey(U.todayStr()), monthLabel: U.monthLabel(U.todayStr()),
     weeks: WEEKS, cells: [], monthTotal: 0, cumulative: 0, avgDaily: 0,
     selectedDate: "", selectedSummary: {}, selectedEvents: [],
-    addTypes: rt.QUICK, legend: rt.DOTS
+    addTypes: rt.QUICK, legend: rt.DOTS, poopMode: "only", theme: "light"
   },
 
   onShow() {
+    theme.attach(this, { tab: true });
     if (!this._loaded) { this.ensureBaby().then(() => this.load(false)); return; }
     if (this.data.babyId && this.data.babyId !== app.globalData.currentBabyId) {
-      this.setData({ babyId: app.globalData.currentBabyId }, () => this.load(false)); return; // 切换宝宝
+      const cur = app.globalData.currentBaby || {};
+      this.setData({ babyId: app.globalData.currentBabyId, poopMode: cur.poopMode || "only" }, () => this.load(false)); return; // 切换宝宝
     }
     if (this._rev !== app.globalData.rev) this.load(true); // 记录变化：静默刷新
   },
+  onHide() { theme.detach(this); },
 
   async ensureBaby() {
     if (this.data.babyId) return;
@@ -30,7 +34,7 @@ Page({
       if (list && list.length) {
         const cur = list.find(b => b._id === app.globalData.currentBabyId) || list[0];
         babySvc.setCurrent(app, cur);
-        this.setData({ babyId: cur._id });
+        this.setData({ babyId: cur._id, poopMode: cur.poopMode || "only" });
       }
     } catch (e) {}
   },
@@ -42,8 +46,10 @@ Page({
       const r = await data.calendarMonth(this.data.babyId, this.data.ym);
       this._days = r.days || {};
       const avgDaily = r.recordDayCount ? Math.round((r.monthTotal || 0) / r.recordDayCount) : 0;
+      const withNo = this.data.poopMode === "withNo";
       this.setData({
         cells: this.buildCells(this.data.ym, this._days),
+        legend: withNo ? rt.DOTS.concat([{ key: "nopoop", label: "没拉" }]) : rt.DOTS,
         monthTotal: r.monthTotal, cumulative: r.cumulative, avgDaily,
         monthLabel: U.monthLabel(this.data.ym + "-01")
       });
@@ -70,6 +76,7 @@ Page({
         total: s ? s.totalMilkMl : 0,
         hasSolid: s ? s.solidCount > 0 : false,
         hasDiaper: s ? s.diaperCount > 0 : false,
+        hasNoPoop: this.data.poopMode === "withNo" ? !!(s && s.noPoop) : false,
         hasTemp: false, hasWeight: false,
         isFuture: ds > today,
         selected: ds === sel

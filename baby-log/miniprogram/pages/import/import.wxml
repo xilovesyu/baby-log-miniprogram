@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page theme-{{theme}}">
   <view class="card tip">
     <view class="card-title">两种导入方式</view>
     <view class="muted small">A) 直接选原始脏 xlsx（推荐）：手机/电脑把 .xlsx 发到微信 → 这里选它 → 云函数解析出预览 → 确认入库。无需电脑脚本。</view>

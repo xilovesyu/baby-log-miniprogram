@@ -31,28 +31,28 @@ function toEvent(r) {
   let main = LABEL[r.type] || r.type;
   if (r.type === "feeding") main = (r.amountMl || "?") + "ml" + (r.vomited ? "（吐了·不计总量）" : "");
   else if (r.type === "solid") main = "辅食 · " + (r.food || "");
-  else if (r.type === "diaper") main = "便便 · " + [r.texture, r.color].filter(Boolean).join(" ");
+  else if (r.type === "diaper") main = r.status === "none" ? "便便 · 没拉" : "便便 · " + [r.texture, r.color].filter(Boolean).join(" ");
   else if (r.type === "sleep") main = "睡眠 " + (r.durationMin ? Math.floor(r.durationMin / 60) + "h" + (r.durationMin % 60) + "m" : "");
   else if (r.type === "temp") main = "体温 " + r.valueC + "℃";
   else if (r.type === "weight") main = "体重 " + (Math.round(r.valueKg * 100) / 100) + "kg";
   else if (r.type === "jaundice") main = "黄疸 " + r.valueJ;
   else if (r.type === "note") main = r.text || "";
   return { id: r._id, type: r.type, time: r.time || "", noTime: !r.time && r.type !== "sleep",
-    main, note: r.note || "", _ts: toTs(r.date, r.time) };
+    status: r.status || "", main, note: r.note || "", _ts: toTs(r.date, r.time) };
 }
 function sortEvents(rows) {
   rows.sort((a, b) => (a.noTime !== b.noTime ? (a.noTime ? 1 : -1) : a._ts - b._ts));
   return rows;
 }
 function summarizeDay(recs) {
-  let total = 0, feed = 0, solid = 0, diaper = 0, sleep = 0;
+  let total = 0, feed = 0, solid = 0, diaper = 0, sleep = 0, noPoop = false;
   for (const r of recs) {
     if (r.type === "feeding") { if (!r.vomited) { total += Number(r.amountMl || 0); feed++; } }
     else if (r.type === "solid") solid++;
-    else if (r.type === "diaper") diaper++;
+    else if (r.type === "diaper") { if (r.status === "none") noPoop = true; else diaper++; }
     else if (r.type === "sleep") sleep += Number(r.durationMin || 0);
   }
-  return { totalMilkMl: total, feedCount: feed, solidCount: solid, diaperCount: diaper,
+  return { totalMilkMl: total, feedCount: feed, solidCount: solid, diaperCount: diaper, noPoop,
     sleepMin: sleep, avgPerFeed: feed ? Math.round(total / feed) : 0 };
 }
 
@@ -168,6 +168,17 @@ exports.main = async (event) => {
         .group({ _id: "$type", n: $.sum(1) }).limit(100).end();
       (tc.list || []).forEach(x => { if (x._id) { typeCounts[x._id] = x.n; totalRecords += x.n; } });
     } catch (e) {}
+    // 「没拉」是日级标记，不计入便便次数/总记录数
+    try {
+      const dn = await db.collection("records").aggregate()
+        .match(Object.assign({}, rangeMatch, { type: "diaper", status: "none" }))
+        .group({ _id: null, n: $.sum(1) }).limit(1).end();
+      const noneN = (dn.list && dn.list[0] ? dn.list[0].n : 0) || 0;
+      if (noneN) {
+        if (typeCounts.diaper) typeCounts.diaper = Math.max(0, typeCounts.diaper - noneN);
+        totalRecords = Math.max(0, totalRecords - noneN);
+      }
+    } catch (e) {}
     let recordDays = 0, avgRecordsPerDay = 0, longestStreak = 0;
     try {
       const dt = await db.collection("records").aggregate().match(rangeMatch)
@@ -184,7 +195,8 @@ exports.main = async (event) => {
       }
     } catch (e) {}
     return { ok: true, data: {
-      days: sums.map(s => ({ date: s.date, totalMilkMl: s.totalMilkMl, cumulativeMilkMl: s.cumulativeMilkMl })),
+      days: sums.map(s => ({ date: s.date, totalMilkMl: s.totalMilkMl, cumulativeMilkMl: s.cumulativeMilkMl,
+        diaperCount: Number(s.diaperCount || 0), noPoop: !!s.noPoop })),
       monthly: monthlyList, avgDaily, maxFeed, minFeed, feedTimes: feeds.length,
       weights, temps, jaundice,
       recordDayCount: valid.length,

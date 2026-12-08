@@ -13,7 +13,7 @@ async function canWrite(openid, babyId) {
 }
 
 const FIELDS = ["type", "date", "time", "amountMl", "vomited", "food", "meal", "portion",
-  "texture", "color", "durationMin", "valueC", "valueKg", "valueJ", "method", "note", "text", "unit"];
+  "texture", "color", "status", "durationMin", "valueC", "valueKg", "valueJ", "method", "note", "text", "unit"];
 
 function cleanDoc(d, babyId, openid) {
   const o = { babyId, source: "import", createdBy: openid,

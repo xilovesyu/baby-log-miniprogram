@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page theme-{{theme}}">
   <view class="card">
     <view class="row-between">
       <view class="nav-btn" bindtap="prevMonth">‹</view>
@@ -21,6 +21,7 @@
         <view class="dots">
           <text wx:if="{{item.hasSolid}}" class="dot solid"></text>
           <text wx:if="{{item.hasDiaper}}" class="dot diaper"></text>
+          <text wx:if="{{item.hasNoPoop}}" class="dot nopoop"></text>
         </view>
       </view>
     </view>
@@ -42,7 +43,7 @@
     <scroll-view scroll-y class="drawer-body">
       <view class="tl-item" wx:for="{{selectedEvents}}" wx:key="id" data-item="{{item}}" bindtap="editEvent">
         <view class="tl-time">{{item.noTime ? '未记' : item.time}}</view>
-        <view class="tl-dot {{item.type}}"><i></i></view>
+        <view class="tl-dot {{item.type}} {{item.type==='diaper' && item.status==='none' ? 'none' : ''}}"><i></i></view>
         <view class="tl-body"><view class="tl-main">{{item.main}}</view>
           <view wx:if="{{item.note}}" class="tl-note">{{item.note}}</view></view>
       </view>

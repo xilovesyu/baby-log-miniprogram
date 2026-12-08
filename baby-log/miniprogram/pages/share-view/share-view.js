@@ -1,7 +1,11 @@
 const shareSvc = require("../../services/share");
+const theme = require("../../utils/theme");
 
 Page({
-  data: { input: "", data: null },
+  data: { input: "", data: null, theme: "light" },
+
+  onShow() { theme.attach(this); },
+  onHide() { theme.detach(this); },
 
   onLoad(q) {
     if (q.token) this.fetch(q.token);

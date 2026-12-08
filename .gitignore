@@ -20,3 +20,6 @@ docs/screenshots/
 .qoder-input-images/
 .qoder-input-files/
 .qwenwork-media-result-*.json
+
+# 微信开发者工具自动生成的深色样式（本项目自行适配深色，不入库）
+*-wxa-auto-dark.wxss

@@ -29,6 +29,7 @@ function ev(r) {
   let main = LABEL[r.type] || r.type;
   if (r.type === "feeding") main = (r.amountMl || "?") + "ml" + (r.vomited ? "（吐了）" : "");
   else if (r.type === "solid") main = "辅食 · " + (r.food || "");
+  else if (r.type === "diaper") main = r.status === "none" ? "便便 · 没拉" : "便便 · " + [r.texture, r.color].filter(Boolean).join(" ");
   else if (r.type === "weight") main = "体重 " + (Math.round(r.valueKg * 100) / 100) + "kg";
   else if (r.type === "temp") main = "体温 " + r.valueC + "℃";
   else if (r.type === "jaundice") main = "黄疸 " + r.valueJ;

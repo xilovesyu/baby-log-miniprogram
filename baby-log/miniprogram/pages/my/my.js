@@ -1,14 +1,59 @@
 const app = getApp();
 const babySvc = require("../../services/baby");
-const shareSvc = require("../../services/share");
 const exporter = require("../../services/export");
-const api = require("../../services/api");
 const date = require("../../utils/date");
+const theme = require("../../utils/theme");
 
 Page({
-  data: { cloudReady: false, babies: [], current: {}, currentInitial: "宝", ageText: "", avatarUrl: "" },
+  data: { cloudReady: false, babies: [], current: {}, currentInitial: "宝", ageText: "", avatarUrl: "",
+    theme: "light", themePref: "system", themeLabel: "跟随系统",
+    poopMode: "only", poopModeLabel: "仅记录拉了" },
 
-  onShow() { this.setData({ cloudReady: app.globalData.cloudReady }); this.load(); },
+  onShow() {
+    theme.attach(this, { tab: true });
+    const pref = app.globalData.themePref;
+    this.setData({ cloudReady: app.globalData.cloudReady, themePref: pref, themeLabel: this.labelOf(pref) });
+    this.load();
+  },
+  onHide() { theme.detach(this); },
+
+  labelOf(pref) { return pref === "light" ? "浅色" : pref === "dark" ? "深色" : "跟随系统"; },
+
+  chooseTheme() {
+    const vals = ["system", "light", "dark"];
+    wx.showActionSheet({
+      itemList: ["跟随系统", "浅色", "深色"],
+      success: (r) => {
+        const pref = vals[r.tapIndex];
+        app.setThemePref(pref);
+        this.setData({ themePref: pref, themeLabel: this.labelOf(pref) });
+      }
+    });
+  },
+
+  poopLabelOf(mode) { return mode === "withNo" ? "拉了和没拉" : "仅记录拉了"; },
+
+  // 便便记录方式（按宝宝存档，仅创建者可改）
+  choosePoopMode() {
+    const cur = this.data.current;
+    if (!cur || !cur._id) return;
+    wx.showActionSheet({
+      itemList: ["仅记录拉了", "记录拉了和没拉"],
+      success: async (r) => {
+        const mode = r.tapIndex === 1 ? "withNo" : "only";
+        if (mode === (cur.poopMode || "only")) return;
+        try {
+          await babySvc.update(cur._id, { poopMode: mode });
+          cur.poopMode = mode;
+          if (app.globalData.currentBaby && app.globalData.currentBaby._id === cur._id) {
+            app.globalData.currentBaby.poopMode = mode;
+          }
+          this.setData({ poopMode: mode, poopModeLabel: this.poopLabelOf(mode) });
+          wx.showToast({ title: "已切换", icon: "success" });
+        } catch (e) { /* api 层已 toast 错误（如"仅创建者可修改档案"） */ }
+      }
+    });
+  },
 
   async load() {
     if (!this.data.cloudReady) return;
@@ -20,7 +65,9 @@ Page({
       this.setData({
         babies: list, current: cur,
         currentInitial: (cur.name || "宝").slice(0, 1),
-        ageText: date.ageText(cur.birthDate)
+        ageText: date.ageText(cur.birthDate),
+        poopMode: cur.poopMode || "only",
+        poopModeLabel: this.poopLabelOf(cur.poopMode || "only")
       });
       this.setData({ avatarUrl: "" });
       if (cur.avatarFileId) {
@@ -55,18 +102,6 @@ Page({
       wx.hideLoading();
       wx.showToast({ title: "导出失败：" + (e.message || e), icon: "none" });
     }
-  },
-
-  async createShare() {
-    try {
-      const r = await shareSvc.create(this.data.current._id, 30);
-      const url = "小程序「宝宝喂养成长记」只读查看 · 链接页：" + r.url + "\n口令：" + r.token;
-      wx.showModal({
-        title: "只读分享已生成", content: "有效期 30 天。对方在本小程序「只读查看」页输入口令 " + r.token + " 即可查看（无法编辑）。\n\n" + url,
-        showCancel: false, confirmText: "复制口令",
-        success: () => wx.setClipboardData({ data: r.token })
-      });
-    } catch (e) {}
   },
 
   delBaby() {

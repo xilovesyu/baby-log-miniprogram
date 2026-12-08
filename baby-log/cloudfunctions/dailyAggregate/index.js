@@ -5,16 +5,18 @@ const db = cloud.database();
 const _ = db.command;
 
 function summarizeDay(records) {
-  let totalMilkMl = 0, feedCount = 0, solidCount = 0, diaperCount = 0, sleepMin = 0;
+  let totalMilkMl = 0, feedCount = 0, solidCount = 0, diaperCount = 0, sleepMin = 0, noPoop = false;
   for (const r of records) {
     if (r.type === "feeding") {
       if (!r.vomited) { totalMilkMl += Number(r.amountMl || 0); feedCount += 1; }
     } else if (r.type === "solid") solidCount += 1;
-    else if (r.type === "diaper") diaperCount += 1;
+    else if (r.type === "diaper") {
+      if (r.status === "none") noPoop = true; else diaperCount += 1; // 「没拉」标记不计次数
+    }
     else if (r.type === "sleep") sleepMin += Number(r.durationMin || 0);
   }
   return {
-    totalMilkMl, feedCount, solidCount, diaperCount, sleepMin,
+    totalMilkMl, feedCount, solidCount, diaperCount, sleepMin, noPoop,
     avgPerFeed: feedCount ? Math.round(totalMilkMl / feedCount) : 0
   };
 }
