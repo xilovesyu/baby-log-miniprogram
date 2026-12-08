@@ -19,15 +19,15 @@
         <view class="dnum">{{item.day}}</view>
         <view class="dmilk">{{item.blank ? '' : (item.recorded ? item.total + 'ml' : (item.isFuture ? '' : '未记录'))}}</view>
         <view class="dots">
-          <text wx:if="{{item.hasSolid}}" class="dot solid"></text>
-          <text wx:if="{{item.hasDiaper}}" class="dot diaper"></text>
-          <text wx:if="{{item.hasNoPoop}}" class="dot nopoop"></text>
+          <text wx:if="{{item.hasSolid}}" class="dot" style="background:{{item.solidColor}}"></text>
+          <text wx:if="{{item.hasDiaper}}" class="dot" style="background:{{item.diaperColor}}"></text>
+          <text wx:if="{{item.hasNoPoop}}" class="dot" style="background:{{item.noPoopColor}}"></text>
         </view>
       </view>
     </view>
 
     <view class="legend">
-      <view class="lg" wx:for="{{legend}}" wx:key="key"><text class="dot {{item.key}}"></text>{{item.label}}</view>
+      <view class="lg" wx:for="{{legend}}" wx:key="key"><text class="dot" style="background:{{item.color}}"></text>{{item.label}}</view>
     </view>
   </view>
 
@@ -43,7 +43,7 @@
     <scroll-view scroll-y class="drawer-body">
       <view class="tl-item" wx:for="{{selectedEvents}}" wx:key="id" data-item="{{item}}" bindtap="editEvent">
         <view class="tl-time">{{item.noTime ? '未记' : item.time}}</view>
-        <view class="tl-dot {{item.type}} {{item.type==='diaper' && item.status==='none' ? 'none' : ''}}"><i></i></view>
+        <view class="tl-dot"><i style="background:{{item.dotColor}}"></i></view>
         <view class="tl-body"><view class="tl-main">{{item.main}}</view>
           <view wx:if="{{item.note}}" class="tl-note">{{item.note}}</view></view>
       </view>

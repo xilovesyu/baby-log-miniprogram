@@ -49,7 +49,7 @@ Page({
       const withNo = this.data.poopMode === "withNo";
       this.setData({
         cells: this.buildCells(this.data.ym, this._days),
-        legend: withNo ? rt.DOTS.concat([{ key: "nopoop", label: "没拉" }]) : rt.DOTS,
+        legend: withNo ? rt.DOTS.concat([{ key: "nopoop", label: "没拉", color: rt.NOPOOP_COLOR }]) : rt.DOTS,
         monthTotal: r.monthTotal, cumulative: r.cumulative, avgDaily,
         monthLabel: U.monthLabel(this.data.ym + "-01")
       });
@@ -77,6 +77,9 @@ Page({
         hasSolid: s ? s.solidCount > 0 : false,
         hasDiaper: s ? s.diaperCount > 0 : false,
         hasNoPoop: this.data.poopMode === "withNo" ? !!(s && s.noPoop) : false,
+        solidColor: rt.colorOf("solid"),
+        diaperColor: rt.colorOf("diaper"),
+        noPoopColor: rt.NOPOOP_COLOR,
         hasTemp: false, hasWeight: false,
         isFuture: ds > today,
         selected: ds === sel
@@ -102,8 +105,9 @@ Page({
     wx.showLoading({ title: "加载" });
     try {
       const r = await data.home(this.data.babyId, ds);
+      const events = (r.events || []).map(e => Object.assign({}, e, { dotColor: rt.dotColorOf(e) }));
       this.setData({
-        selectedDate: ds, selectedSummary: r.summary, selectedEvents: r.events,
+        selectedDate: ds, selectedSummary: r.summary, selectedEvents: events,
         cells: this.buildCells(this.data.ym, this._days || {}, ds)
       });
     } catch (err) {}

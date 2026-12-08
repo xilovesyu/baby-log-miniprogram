@@ -119,9 +119,9 @@ Page({
       const key = this.data.tab; // weight/temp/jaundice
       const field = key === "weight" ? "valueKg" : key === "temp" ? "valueC" : "valueJ";
       const META = {
-        weight:   { title: "体重趋势", unit: "kg", digits: 2, color: "#7C9CE0", src: "weights",  fmt: v => (Math.round(v * 100) / 100) + "kg" },
-        temp:     { title: "体温趋势", unit: "℃", digits: 1, color: "#E8A0A0", src: "temps",    fmt: v => v + "℃" },
-        jaundice: { title: "黄疸趋势", unit: "",   digits: 1, color: "#F0A868", src: "jaundice", fmt: v => String(v) }
+        weight:   { title: "体重趋势", unit: "kg", digits: 2, color: rt.meta("weight").color, src: "weights",  fmt: v => (Math.round(v * 100) / 100) + "kg" },
+        temp:     { title: "体温趋势", unit: "℃", digits: 1, color: rt.meta("temp").color, src: "temps",    fmt: v => v + "℃" },
+        jaundice: { title: "黄疸趋势", unit: "",   digits: 1, color: rt.meta("jaundice").color, src: "jaundice", fmt: v => String(v) }
       };
       const M = META[key];
       const list = (r[M.src] || []).filter(x => x.date && x[field] != null)

@@ -10,7 +10,6 @@ page {
   --surface: #F1F3F6;
   --warn-soft: #FDECEA;
   --warn: #E5645A;
-  --food: #F0A868;
   --danger: #E5645A;
   background: var(--bg);
   color: var(--text);
@@ -31,7 +30,6 @@ page {
   --surface: #2A2B2D;
   --warn-soft: #3A2320;
   --warn: #F0776C;
-  --food: #F0A868;
   --danger: #F0776C;
 }
 .theme-dark .card {
@@ -101,12 +99,7 @@ page {
 .tl-item:last-child { border-bottom: none; }
 .tl-time { width: 96rpx; color: var(--text-sub); font-size: 26rpx; padding-top: 2rpx; }
 .tl-dot { width: 20rpx; display: flex; justify-content: center; }
-.tl-dot i { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--primary); margin-top: 8rpx; }
-.tl-dot.solid i { background: var(--food); }
-.tl-dot.diaper i { background: #C9A0DC; }
-.tl-dot.none i { background: var(--text-sub); }
-.tl-dot.sleep i { background: #7C9CE0; }
-.tl-dot.temp i { background: #E8A0A0; }
+.tl-dot i { width: 14rpx; height: 14rpx; border-radius: 50%; margin-top: 8rpx; }
 .tl-body { flex: 1; margin-left: 16rpx; }
 .tl-main { font-size: 30rpx; }
 .tl-note { font-size: 24rpx; color: var(--text-sub); margin-top: 4rpx; }

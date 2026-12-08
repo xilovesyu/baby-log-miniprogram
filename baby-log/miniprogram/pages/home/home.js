@@ -54,13 +54,14 @@ Page({
 
       const today = date.todayStr();
       const res = await data.home(cur._id, today);
+      const events = (res.events || []).map(e => Object.assign({}, e, { dotColor: rt.dotColorOf(e) }));
       this.setData({
         date: today,
         dateLabel: new Date().getMonth() + 1 + "月" + new Date().getDate() + "日 今天",
         summary: res.summary,
         cumulative: res.summary.cumulativeMilkMl || 0,
         sleepText: fmtSleep(res.summary.sleepMin),
-        events: res.events,
+        events: events,
         canEdit: res.canEdit
       });
       app.globalData.lastFeedAmount = res.lastAmount || null;

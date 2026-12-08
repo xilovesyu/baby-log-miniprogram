@@ -63,7 +63,7 @@
     <view wx:else class="timeline">
       <view class="tl-item" wx:for="{{events}}" wx:key="id" data-item="{{item}}" bindtap="editEvent" bindlongpress="delEvent">
         <view class="tl-time">{{item.noTime ? '未记' : item.time}}</view>
-        <view class="tl-dot {{item.type}} {{item.type==='diaper' && item.status==='none' ? 'none' : ''}}"><i></i></view>
+        <view class="tl-dot"><i style="background:{{item.dotColor}}"></i></view>
         <view class="tl-body">
           <view class="tl-main">{{item.main}}</view>
           <view wx:if="{{item.note}}" class="tl-note">备注：{{item.note}}</view>

@@ -10,10 +10,6 @@
 .dmilk { font-size: 18rpx; color: var(--text-sub); height: 26rpx; }
 .dots { height: 18rpx; }
 .dot { display: inline-block; width: 10rpx; height: 10rpx; border-radius: 50%; margin: 0 3rpx; }
-.dot.solid { background: #F59E0B; }
-.dot.diaper { background: #8D6E63; }
-.dot.nopoop { background: transparent; border: 2rpx solid #9AA4B2; box-sizing: border-box; }
-.dot.temp { background: #E8A0A0; } .dot.weight { background: #7C9CE0; }
 .legend { display: flex; justify-content: center; margin-top: 12rpx; }
 .lg { display: flex; align-items: center; font-size: 22rpx; color: var(--text-sub); margin: 0 16rpx; }
 .lg .dot { margin: 0 8rpx 0 0; }
